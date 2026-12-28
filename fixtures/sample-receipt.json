@@ -1,0 +1,31 @@
+{
+  "payload": {
+    "receipt_version": "cr.verification_receipt.v1",
+    "issuer": "https://capitalrefinery.com",
+    "jwks_uri": "https://capitalrefinery.com/app/api/.well-known/jwks.json",
+    "receipt_id": "rcpt_synthetic_falcon_001",
+    "deal_slug": "falcon-services-synthetic",
+    "publication_state": "published",
+    "issued_at": "2026-12-28T19:00:00Z",
+    "metrics": [
+      {
+        "key": "ltm_revenue",
+        "value": "228400000",
+        "currency": "USD",
+        "scale": "1",
+        "source_locator": "Financials-Q1-2026.xlsx::Income Statement!F2"
+      },
+      {
+        "key": "dscr",
+        "value": null,
+        "refusal_code": "derivation_input_not_stated"
+      }
+    ]
+  },
+  "payload_sha256": "506434535863e1a32cc52a338547ccf9e22e04b4b14fd302b1a0e92f143c69ef",
+  "signature": {
+    "alg": "EdDSA",
+    "kid": "synthetic-demo-ed25519-2026-12",
+    "sig_b64u": "-DCLh6KJOUuBHHPtDuwNIx61VAgBbmKfyA8VEdlShNjkTcUZpF7v3zZf9983_vlCzkajZ4xv8Uk7RafznUaQCw"
+  }
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ed25519-financial-receipt-verifier"
+version = "1.0.0"
+description = "Offline verifier for RFC 8785 (JCS) + Ed25519 financial provenance receipts against RFC 7517 OKP JWKS endpoints."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["cryptography>=41.0.0"]
+
+[project.urls]
+Homepage = "https://capitalrefinery.com/trust"
+Documentation = "https://capitalrefinery.com/proof"
+Repository = "https://github.com/duainemcdonald/ed25519-financial-receipt-verifier"
+
+[project.scripts]
+verify-financial-receipt-py = "ed25519_receipt_verifier.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["python"]

@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "synthetic-demo-ed25519-2026-12",
+      "x": "MbVrttIzS8Rz_FWJSIaDHo1e_cWkn4h-mXIxtrNNC2A",
+      "use": "sig",
+      "alg": "EdDSA"
+    }
+  ]
+}

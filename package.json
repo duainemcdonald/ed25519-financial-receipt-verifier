@@ -1,0 +1,36 @@
+{
+  "name": "ed25519-financial-receipt-verifier",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js and Python offline verifier for RFC 8785 (JCS) + Ed25519 financial provenance receipts against RFC 7517 OKP JWKS endpoints.",
+  "type": "module",
+  "main": "js/verifier.mjs",
+  "exports": {
+    ".": "./js/verifier.mjs",
+    "./jcs": "./js/jcs.mjs"
+  },
+  "bin": {
+    "verify-financial-receipt": "./bin/verify-receipt.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/test_verifier.mjs"
+  },
+  "keywords": [
+    "ed25519",
+    "rfc8785",
+    "jcs",
+    "jwks",
+    "provenance",
+    "financial-audit",
+    "private-markets",
+    "verification-receipt"
+  ],
+  "homepage": "https://capitalrefinery.com/trust",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duainemcdonald/ed25519-financial-receipt-verifier.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
