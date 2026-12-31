@@ -4,7 +4,9 @@
 [![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20%20(zero%20deps)-0f172a)](./js/verifier.mjs)
 [![Python >= 3.10](https://img.shields.io/badge/Python-%3E%3D3.10-15803d)](./python/ed25519_receipt_verifier/verifier.py)
 
-**Offline cryptographic verifier for RFC 8785 (JCS) + Ed25519 financial provenance receipts against RFC 7517 OKP JWKS endpoints.**
+**Offline post-quantum cryptographic verifier for RFC 8785 (JCS) + NIST FIPS 204 `ML-DSA-65`, `ES384` (P-384), and historical `Ed25519` (`EdDSA`) financial provenance receipts against JWKS endpoints.**
+
+> **v2.0.0 (Dec 2026 Post-Quantum Upgrade):** Following NIST's Dec 30, 2026 deprecation of Ed25519 and P-256, v2 adds native zero-dependency **NIST FIPS 204 `ML-DSA-65`** (`kty: "AKP"`) and **`ES384` (P-384)** verification with strict algorithm-to-key binding while preserving byte-stable verification of all historical `Ed25519` receipts.
 
 Built by [Capital Refinery](https://capitalrefinery.com/trust) so investment committees, credit desks, auditors, borrowers, and limited partners can verify signed financial provenance receipts completely offline—without calling a vendor API, sharing confidential documents, or trusting screenshots.
 
@@ -16,7 +18,7 @@ When a financial underwriting or covenant-compliance pack is exported or queried
 
 1. **Canonicalize** `envelope.payload` to UTF-8 bytes via **RFC 8785 (JSON Canonicalization Scheme — JCS)** (UTF-16 code-unit key sorting, ECMAScript number formatting, zero insignificant whitespace).
 2. **Hash** the canonical bytes with **SHA-256** and constant-time compare against `envelope.payload_sha256`.
-3. **Verify** the **Ed25519 (`EdDSA`)** detached signature (`envelope.signature.sig_b64u`) over the canonical bytes against the public key matching `envelope.signature.kid` in the issuer's **RFC 7517 JWKS** document (for Capital Refinery: `https://capitalrefinery.com/app/api/.well-known/jwks.json`).
+3. **Verify** the detached cryptographic signature (`envelope.signature.sig_b64u`) over the canonical bytes against the public key matching `envelope.signature.kid` in the issuer's JWKS document (`ML-DSA-65` AKP JWK, `ES384` P-384 EC JWK, or historical `Ed25519` OKP JWK; for Capital Refinery: `https://capitalrefinery.com/app/api/.well-known/jwks.json`), enforcing strict algorithm-to-key binding.
 
 ---
 
@@ -103,6 +105,7 @@ verify-financial-receipt-py path/to/receipt.json \
 | `non_canonical_payload` | Payload contains non-finite numbers, unsafe integers, or exceeds depth 128. |
 | `verification_keyring_unavailable` | No trusted Ed25519 keys loaded from JWKS. |
 | `unknown_signing_key` | `signature.kid` is not present in the trusted JWKS keyring. |
+| `signature_algorithm_mismatch` | `signature.alg` does not match the key type bound to `signature.kid` (algorithm-confusion guard). |
 | `payload_sha256_mismatch` | Payload bytes were modified after signing. |
 | `invalid_signature_encoding` | `sig_b64u` is not canonical unpadded base64url of 64 bytes. |
 | `invalid_signature` | Ed25519 verification failed for the canonical payload bytes. |

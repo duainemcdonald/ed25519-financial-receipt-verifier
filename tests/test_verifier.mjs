@@ -72,3 +72,50 @@ test("round-trips freshly generated Ed25519 keypair", () => {
   );
   assert.equal(res.valid, true);
 });
+
+test("verifies NIST FIPS 204 ML-DSA-65 AKP JWK receipt offline and rejects alg confusion", () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ml-dsa-65");
+  const spki = publicKey.export({ format: "der", type: "spki" });
+  const rawPub = spki.subarray(spki.length - 1952);
+  const pubB64u = rawPub.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const keyring = parseEd25519Jwks({
+    keys: [{ kty: "AKP", alg: "ML-DSA-65", kid: "ephemeral-mldsa65-1", pub: pubB64u, use: "sig" }],
+  });
+  const payload = { version: "cr.verification_receipt.v1", revenue: "42000000", dscr: null };
+  const canonical = canonicalJsonBytes(payload);
+  const sha = crypto.createHash("sha256").update(canonical).digest("hex");
+  const sig = crypto.sign(null, canonical, privateKey).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const env = { payload, payload_sha256: sha, signature: { alg: "ML-DSA-65", kid: "ephemeral-mldsa65-1", sig_b64u: sig } };
+  const res = verifyReceiptEnvelope(env, keyring);
+  assert.equal(res.valid, true);
+  assert.equal(res.alg, "ML-DSA-65");
+
+  const confused = structuredClone(env);
+  confused.signature.alg = "EdDSA";
+  const bad = verifyReceiptEnvelope(confused, keyring);
+  assert.equal(bad.valid, false);
+  assert.equal(bad.reason, "signature_algorithm_mismatch");
+});
+
+test("verifies NIST P-384 ES384 EC JWK receipt offline", () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "secp384r1" });
+  const jwk = publicKey.export({ format: "jwk" });
+  const keyring = parseEd25519Jwks({
+    keys: [{ kty: "EC", crv: "P-384", x: jwk.x, y: jwk.y, kid: "ephemeral-p384-1", alg: "ES384", use: "sig" }],
+  });
+  const payload = { version: "cr.verification_receipt.v1", ebitda: "8500000" };
+  const canonical = canonicalJsonBytes(payload);
+  const sha = crypto.createHash("sha256").update(canonical).digest("hex");
+  const sig = crypto
+    .sign("sha384", canonical, { key: privateKey, dsaEncoding: "ieee-p1363" })
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  const res = verifyReceiptEnvelope(
+    { payload, payload_sha256: sha, signature: { alg: "ES384", kid: "ephemeral-p384-1", sig_b64u: sig } },
+    keyring,
+  );
+  assert.equal(res.valid, true);
+  assert.equal(res.alg, "ES384");
+});
